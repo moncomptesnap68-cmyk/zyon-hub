@@ -10,12 +10,7 @@
     URLs below, in order of preference.
 ]]
 local SOURCES = {
-    "https://x0.at/2VK5.lua",
-    "https://d.uguu.se/wSpTfRsAxWOF.lua",
-    "https://files.catbox.moe/8vbblr.lua",
-    -- backups: uncomment when a mirror exists
-    -- "https://raw.githubusercontent.com/USER/REPO/main/ZYON_HUB_V3_UPDATED.lua",
-    -- "https://gist.githubusercontent.com/USER/GISTID/raw/ZYON_HUB_V3_UPDATED.lua",
+    "https://raw.githubusercontent.com/moncomptesnap68-cmyk/zyon-hub/main/ZYON_HUB_V3_EN.lua",
 }
 
 local genv = (type(getgenv) == "function") and getgenv() or _G
