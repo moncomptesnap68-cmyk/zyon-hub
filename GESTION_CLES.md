@@ -55,4 +55,4 @@ cd license-service
 npm test
 ```
 
-Tests : autorisation administrateur, hachage, activation concurrente, expiration, statuts, prolongation, liaison appareil, bannissement, suppression, publication et retour de version. Tests HTTP effectués sur le service déployé. Fonctionnement en jeu à valider dans Roblox.
+Tests : autorisation administrateur, hachage, activation concurrente, expiration, statuts, prolongation, liaison appareil, bannissement, suppression, publication et retour de version. Tests HTTP effectués sur le service déployé : activation, téléchargement exact, refus après révocation, suppression de la clé de contrôle. Fonctionnement en jeu à valider dans Roblox.
