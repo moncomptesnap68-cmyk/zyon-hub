@@ -69,3 +69,11 @@ Le code est analysé, minifié avec renommage des identifiants locaux puis encod
 L'encodage n'est pas un chiffrement à secret : le décodeur doit être présent chez le client. Un utilisateur autorisé déterminé peut encore récupérer le code décodé ou retirer les contrôles côté client. Le filigrane peut être retiré et n'est pas une preuve d'attribution. Les copies déjà obtenues ne peuvent pas être effacées à distance.
 
 Les paquets utilisent bit32 et loadstring. Syntaxe Lua et contrôles HTTP testés ; compatibilité et comportement complets à valider dans Roblox avant diffusion commerciale. Dépendances vendoriées : luaparse 0.3.1 et luamin 1.0.4 (MIT), avec adaptations pour conserver les parenthèses et les regroupements arithmétiques. Licences dans `license-service/api/THIRD_PARTY_LICENSES.txt`.
+
+## Correction du tableau administrateur
+
+Le serveur du tableau utilise `redirect: 'manual'` : `redirect: 'error'` provoquait une exception dans le runtime Cloudflare sans le drapeau de compatibilité correspondant, avant même l'appel à l'API. Les redirections sont refusées explicitement sans retransmettre le secret vers une autre adresse. Les corps POST sont tamponnés en JSON et les erreurs réseau, authentification, réponse non JSON et redirection reçoivent des codes distincts.
+
+Accès du tableau limité au propriétaire dans la politique Sites et par une vérification serveur de l'adresse signée, configurée dans le secret `OWNER_EMAIL`. Les clients continuent d'utiliser uniquement l'API publique de validation. Les contrôles internes de diagnostic exigent le secret serveur et l'accès privé de la plateforme ; ils ne sont pas ouverts aux visiteurs.
+
+Interface : état de connexion visible, bouton de vérification, durées prédéfinies, compte propriétaire affiché, menus d'actions par licence et messages d'erreur détaillés. Pas de nouvelle tentative automatique sur une création pour éviter des clés doublonnées.
