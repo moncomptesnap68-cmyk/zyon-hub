@@ -1,4 +1,5 @@
--- ZYON managed loader v1 | public entry, no administrator secret.
+-- ZYON managed loader v2 | public entry, no administrator secret.
+assert(bit32 and type(bit32.bxor) == "function", "ZYON: bit32 support required.")
 local API = "https://zyon-licenses-api.speedycider2.chatgpt.site"
 local G = type(getgenv) == "function" and getgenv() or _G
 local HS = game:GetService("HttpService")
@@ -21,7 +22,6 @@ local function post(path, data)
         local parsedOk, parsed = pcall(HS.JSONDecode, HS, body or "")
         return nil, parsedOk and parsed.message or ("HTTP " .. status), status
     end
-    if path == "/v1/script" then return body, nil, status end
     local parsedOk, parsed = pcall(HS.JSONDecode, HS, body or "")
     if not parsedOk or type(parsed) ~= "table" or not parsed.ok then return nil, "Invalid server response", 0 end
     return parsed, nil, status
@@ -38,7 +38,7 @@ if not key and type(readfile) == "function" then
     local ok, value = pcall(readfile, "zyon_managed_key.txt")
     if ok then key = value end
 end
-local function verify(k) return post("/v1/verify", {key = k, hwid = hwid}) end
+local function verify(k, download) return post("/v1/verify", {key = k, hwid = hwid, download = download == true}) end
 local auth = key and verify(key) or nil
 if not auth then
     local player = game:GetService("Players").LocalPlayer
@@ -91,12 +91,19 @@ end
 local function install(release)
     if not release then warn("ZYON: no version published yet.");return false end
     if release.id==currentId then return true end
-    local body,err=post("/v1/script",{key=key,hwid=hwid,release=release.id})
-    if type(body)~="string" then warn("ZYON update: "..tostring(err));return false end
+    local grant, grantError = verify(key, true)
+    if not grant or not grant.ticket or not grant.release or grant.release.id ~= release.id then
+        warn("ZYON authorization: " .. tostring(grantError or "Release changed, retry shortly")); return false
+    end
+    local package,err=post("/v2/script",{key=key,hwid=hwid,release=release.id,ticket=grant.ticket})
+    if not package or package.release ~= release.id or type(package.source) ~= "string" then
+        warn("ZYON update: "..tostring(err or "Invalid protected package"));return false
+    end
+    local body = package.source
     -- Bind the downloaded body to the release digest when executor SHA-256 is available.
     if crypt and type(crypt.hash)=="function" then
         local ok, hash=pcall(crypt.hash,body,"sha256")
-        if ok and type(hash)=="string" and #hash==64 and hash:lower()~=release.id then
+        if ok and type(hash)=="string" and #hash==64 and hash:lower()~=package.sha256 then
             warn("ZYON: download integrity check failed.");return false
         end
     end

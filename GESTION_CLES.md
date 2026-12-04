@@ -56,3 +56,16 @@ npm test
 ```
 
 Tests : autorisation administrateur, hachage, activation concurrente, expiration, statuts, prolongation, liaison appareil, bannissement, suppression, publication et retour de version. Tests HTTP effectués sur le service déployé : activation, téléchargement exact, refus après révocation, suppression de la clé de contrôle. Fonctionnement en jeu à valider dans Roblox.
+
+
+## Protection de distribution v2
+
+Même URL publique du chargeur ; relancer une fois les anciens clients pour utiliser le protocole v2. Les clés existantes sont conservées. Le point `/v1/script` ne distribue plus le code et répond 410.
+
+Le téléchargement exige un jeton HMAC signé par le serveur, lié à la licence, à son identifiant d'appareil et à la version. Il expire après 60 secondes et ne peut être consommé qu'une fois ; sa consommation est atomique via R2. Changer le statut d'une clé ou réinitialiser son appareil invalide aussi ses jetons en attente. Limite persistante : 12 téléchargements par licence en 10 minutes ; les contrôles de validité ordinaires ne comptent pas dans cette limite.
+
+Le code est analysé, minifié avec renommage des identifiants locaux puis encodé dans une enveloppe Lua. Les noms globaux, membres, chaînes et parenthèses sémantiques sont conservés. Les affectations Luau simples sont normalisées ; une nouvelle publication avec une syntaxe non prise en charge est refusée. Le code distribué contient une empreinte pseudonyme de la licence. Les paquets sont accompagnés d'un SHA-256 que le chargeur vérifie lorsque l'exécuteur fournit une fonction de hachage compatible. Les secrets serveur n'entrent jamais dans le chargeur.
+
+L'encodage n'est pas un chiffrement à secret : le décodeur doit être présent chez le client. Un utilisateur autorisé déterminé peut encore récupérer le code décodé ou retirer les contrôles côté client. Le filigrane peut être retiré et n'est pas une preuve d'attribution. Les copies déjà obtenues ne peuvent pas être effacées à distance.
+
+Les paquets utilisent bit32 et loadstring. Syntaxe Lua et contrôles HTTP testés ; compatibilité et comportement complets à valider dans Roblox avant diffusion commerciale. Dépendances vendoriées : luaparse 0.3.1 et luamin 1.0.4 (MIT), avec adaptations pour conserver les parenthèses et les regroupements arithmétiques. Licences dans `license-service/api/THIRD_PARTY_LICENSES.txt`.
